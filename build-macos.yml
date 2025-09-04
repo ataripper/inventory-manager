@@ -1,0 +1,43 @@
+# This is a GitHub Actions workflow file.
+# It defines a set of automated tasks to run on GitHub's servers.
+
+name: Build macOS Application
+
+# This section defines when the workflow will run.
+# 'workflow_dispatch' allows you to run it manually from the GitHub UI.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # This specifies that the job should run on the latest version of macOS
+    # provided by GitHub. This is the key to building a Mac app.
+    runs-on: macos-latest
+
+    steps:
+      # Step 1: Check out your repository code so the runner can access it.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Set up the Python environment on the virtual Mac.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10' # You can specify a Python version
+
+      # Step 3: Install PyInstaller using pip.
+      - name: Install dependencies
+        run: pip install pyinstaller
+
+      # Step 4: Run the PyInstaller command to build the .app.
+      - name: Build with PyInstaller
+        run: pyinstaller --onefile --windowed --name "InventoryManager" inventory.py
+
+      # Step 5: Upload the built application from the 'dist' folder as an artifact.
+      # This makes the final .app file available for you to download.
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InventoryManager-macOS
+          path: dist/InventoryManager.app
+
